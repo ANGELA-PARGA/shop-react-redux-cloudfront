@@ -1,5 +1,36 @@
 # React-shop-cloudfront
 
+## 🚀 Deployment Information
+
+### Live URLs
+- **CloudFront Distribution**: https://d1iab6h29su0j6.cloudfront.net
+- **S3 Website URL**: http://angela-shop-react-app-2026.s3-website-eu-west-1.amazonaws.com
+  - ⚠️ Note: Direct S3 access returns 403 (Access Denied)
+
+### AWS Resources
+- **Region**: `eu-west-1`
+- **S3 Bucket**: `angela-shop-react-app-2026`
+- **CloudFront Distribution ID**: `E1PR1RVPDEZGHZ`
+- **CloudFormation Stack**: `my-store-app-dev`
+
+### Deployment Commands
+
+```bash
+# One-time infrastructure setup (creates S3 bucket and CloudFront distribution)
+npm run cloudfront:setup
+
+# Build and deploy application files with automatic cache invalidation
+npm run cloudfront:build:deploy
+
+# Alternative: Deploy without cache invalidation (requires manual invalidation)
+npm run client:build:deploy
+
+# Get CloudFront domain information
+npm run cloudfront:domainInfo
+
+# Remove all AWS infrastructure
+npm run serverless:remove
+
 This is frontend starter project for nodejs-aws mentoring program. It uses the following technologies:
 
 - [Vite](https://vitejs.dev/) as a project bundler
