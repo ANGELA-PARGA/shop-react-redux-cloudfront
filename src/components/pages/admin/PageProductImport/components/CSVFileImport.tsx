@@ -25,22 +25,69 @@ export default function CSVFileImport({ url, title }: CSVFileImportProps) {
   const uploadFile = async () => {
     console.log("uploadFile to", url);
 
-    // Get the presigned URL
-    // const response = await axios({
-    //   method: "GET",
-    //   url,
-    //   params: {
-    //     name: encodeURIComponent(file.name),
-    //   },
-    // });
-    // console.log("File to upload: ", file.name);
-    // console.log("Uploading to: ", response.data);
-    // const result = await fetch(response.data, {
-    //   method: "PUT",
-    //   body: file,
-    // });
-    // console.log("Result: ", result);
-    // setFile("");
+    if (!file) {
+      alert("Please select a file first");
+      return;
+    }
+
+    try {
+      
+      const authToken = localStorage.getItem('authorization_token');
+
+      if (!authToken) {
+        alert('Authentication required. Please provide authorization token in localStorage.');
+        return;
+      }
+
+    
+      const presignedUrlResponse = await fetch(`${url}?name=${encodeURIComponent(file.name)}`, {
+        method: "GET",
+        headers: {
+          'Authorization': `Basic ${authToken}`,
+        },
+      });
+
+      
+      if (presignedUrlResponse.status === 401) {
+        alert('Authentication required. Please provide valid credentials.');
+        console.error('401 Unauthorized: Missing or invalid authorization header');
+        return;
+      }
+
+      if (presignedUrlResponse.status === 403) {
+        alert('Access denied. Invalid credentials.');
+        console.error('403 Forbidden: Invalid credentials provided');
+        return;
+      }
+
+      if (!presignedUrlResponse.ok) {
+        throw new Error(`Failed to get presigned URL: ${presignedUrlResponse.statusText}`);
+      }
+
+      const { url: presignedUrl } = await presignedUrlResponse.json();
+      console.log("File to upload: ", file.name);
+      console.log("Uploading to: ", presignedUrl);
+
+      const uploadResult = await fetch(presignedUrl, {
+        method: "PUT",
+        body: file,
+        headers: {
+          'Content-Type': 'text/csv',
+        },
+      });
+
+      if (!uploadResult.ok) {
+        throw new Error(`Failed to upload file: ${uploadResult.statusText}`);
+      }
+
+      console.log("Upload successful!");
+      alert(`File "${file.name}" uploaded successfully!`);
+      
+      setFile(undefined);
+    } catch (error) {
+      console.error("Error uploading file:", error);
+      alert(`Error uploading file: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
   };
   return (
     <Box>

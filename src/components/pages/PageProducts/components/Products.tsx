@@ -7,6 +7,7 @@ import Typography from "@mui/material/Typography";
 import { formatAsPrice } from "~/utils/utils";
 import AddProductToCart from "~/components/AddProductToCart/AddProductToCart";
 import { useAvailableProducts } from "~/queries/products";
+import Box from "@mui/material/Box/Box";
 
 export default function Products() {
   const { data = [], isLoading } = useAvailableProducts();
@@ -18,7 +19,7 @@ export default function Products() {
   return (
     <Grid container spacing={4}>
       {/* eslint-disable-next-line @typescript-eslint/no-unused-vars */}
-      {data.map(({ count, ...product }, index) => (
+      {data.map((product, index) => (
         <Grid item key={product.id} xs={12} sm={6} md={4}>
           <Card
             sx={{ height: "100%", display: "flex", flexDirection: "column" }}
@@ -33,6 +34,23 @@ export default function Products() {
                 {product.title}
               </Typography>
               <Typography>{formatAsPrice(product.price)}</Typography>
+              <Box
+                sx={{ mt: 1, display: "flex", alignItems: "center", gap: 1 }}
+              >
+                {product.count > 5 ? (
+                  <Typography variant="body2" color="success.main">
+                    ✓ In Stock
+                  </Typography>
+                ) : product.count > 0 && product.count <= 5 ? (
+                  <Typography variant="body2" color="warning.main">
+                    ⚠ Only {product.count} left
+                  </Typography>
+                ) : (
+                  <Typography variant="body2" color="error.main">
+                    ✗ Out of Stock
+                  </Typography>
+                )}
+              </Box>
             </CardContent>
             <CardActions>
               <AddProductToCart product={product} />
